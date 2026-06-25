@@ -5,7 +5,7 @@
 **Affiliation:** Amsterdam School for Historical Studies, University of Amsterdam  
 **ORCID:** [0000-0001-8579-824X](https://orcid.org/0000-0001-8579-824X)  
 **Article:** *[full citation to be added upon publication]*  
-**Zenodo:** *[DOI to be added upon publication]*
+**Zenodo:** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20847435.svg)](https://doi.org/10.5281/zenodo.20847435)
 
 ---
 
@@ -20,16 +20,16 @@ The analysis identifies 108 fine-grained visual clusters and four broad visual d
 ## Repository structure
 
 ```
-massafont/
-├── README.md                          # This file
-├── requirements.txt                   # Python dependencies
+streetphotography-visual-grammar/
+├── README.md                                    # This file
+├── requirements.txt                             # Python dependencies
 ├── notebooks/
-│   ├── 01_MassafontDataDownload.ipynb     # Download metadata and images from Europeana
-│   ├── 02_MassafontDataAnalysis.ipynb     # Metadata analysis and embedding extraction
-│   └── 03_MassafontClustering.ipynb       # UMAP reduction, HDBSCAN clustering, all figures
-├── data/
-│   └── massafont_metadata.csv         # Metadata for all 9,021 photographs (included)
-└── figures/                           # Output figures as produced by the notebooks
+│   ├── 01_MassafontDataDownload.ipynb           # Download metadata and images from Europeana
+│   ├── 02_MassafontMetadataAndEmbeddings.ipynb  # Metadata analysis and embedding extraction
+│   ├── 03_MassafontSearch.ipynb                 # Text-to-image search (Figure IV)
+│   └── 04_MassafontClustering.ipynb             # UMAP, HDBSCAN clustering, all figures
+└── data/
+    └── massafont_metadata.csv                   # Metadata for all 9,021 photographs
 ```
 
 ---
@@ -59,10 +59,17 @@ The 9,021 JPEG images (~800KB each) are **not included** in this repository due 
 1. **Using notebook 01** (`01_MassafontDataDownload.ipynb`) — downloads all images directly from the CRDI server via the Europeana API. Requires a free Europeana API key.
 2. **Manually** — all images are publicly available through Europeana at `https://www.europeana.eu/en/collections/topic/48-photography` (search for "Massafont").
 
-### Embeddings
-The OpenCLIP embeddings (`massafont_clip_features_vitl14P_l2b.npy`) are available on Zenodo [DOI to be added]. This file contains a numpy array of shape `(9021, 768)` — one 768-dimensional embedding per photograph, in the same order as `massafont_metadata.csv`.
+### Embeddings and derived data
+The following data files are available on Zenodo at [https://doi.org/10.5281/zenodo.20847435](https://doi.org/10.5281/zenodo.20847435):
 
-**Note:** The order of images in the embeddings file must match the order of images in the local image folder. Notebook 02 produces the embeddings file; if you run it yourself, ensure the image folder is sorted consistently.
+| File | Description | Shape |
+|---|---|---|
+| `massafont_clip_features_vitl14P_l2b.npy` | OpenCLIP ViT-L/14 embeddings | (9021, 768) |
+| `reduced_10d.npy` | 10-dimensional UMAP reduction used for clustering | (9021, 10) |
+| `reduced_2d.npy` | 2-dimensional UMAP projection used for visualisation | (9021, 2) |
+| `hdbscan_labels.npy` | HDBSCAN cluster labels (-1 = noise) | (9021,) |
+
+All embeddings are L2-normalised. The order of rows matches the sorted order of image filenames in the local image folder.
 
 ---
 
@@ -77,47 +84,60 @@ Downloads all metadata records and images from the Europeana API. Run this noteb
 - `massafont_metadata.csv` — metadata for all 9,021 records
 - `images/massafont/` — folder of downloaded JPEG images
 
-**Runtime:** Approximately 2–3 hours on a standard internet connection (9,021 images at 0.5s delay each).
+**Runtime:** Approximately 2–3 hours on a standard internet connection.
 
 ---
 
-### 02 — Data analysis and embedding extraction (`02_MassafontDataAnalysis.ipynb`)
-Produces the metadata visualisations (Figures II and III in the article) and extracts OpenCLIP embeddings from all 9,021 images.
+### 02 — Metadata analysis and embedding extraction (`02_MassafontMetadataAndEmbeddings.ipynb`)
+Produces the metadata visualisations (Figures II and III in the article), matches metadata to local image paths, and extracts OpenCLIP embeddings from all 9,021 images.
 
 **Requires:**
-- `massafont_metadata.csv` (from notebook 01 or included in this repository)
-- Images in `images/massafont/` (from notebook 01)
-- A GPU is strongly recommended for embedding extraction; on CPU, this may take several hours
+- `massafont_metadata.csv`
+- Images in `images/massafont/`
+- A GPU is strongly recommended for embedding extraction
 
 **Produces:**
-- `fig2_massafont_photos_per_year.png` — temporal distribution figure
-- `fig3_massafont_top15_places.png` — place metadata figure
-- `massafont_clip_features_vitl14P_l2b.npy` — OpenCLIP embeddings (768-dimensional)
+- `fig2_massafont_photos_per_year.png` — Figure II
+- `fig3_massafont_top15_places.png` — Figure III
+- `massafont_clip_features_vitl14P_l2b.npy` — OpenCLIP embeddings
+- `massafont_metadata_matched.csv` — metadata with local image paths
 
-**Model:** OpenCLIP ViT-L/14 trained on LAION-2B (`open_clip` library). The model is downloaded automatically on first run (~1.7GB).
+**Model:** OpenCLIP ViT-L/14 pretrained on LAION-2B. Downloaded automatically on first run (~1.7GB).
 
 ---
 
-### 03 — UMAP, clustering, and figures (`03_MassafontClustering.ipynb`)
-The main analysis notebook. Performs UMAP dimensionality reduction, HDBSCAN clustering, and produces all clustering figures (Figures V–XIV in the article). Also contains the parameter selection analysis (ARI stability across `min_samples` values).
+### 03 — Text-to-image search (`03_MassafontSearch.ipynb`)
+Demonstrates multimodal text-to-image search on the collection and produces Figure IV in the article. Also includes an interactive search cell for running your own queries.
+
+**Requires:**
+- `massafont_clip_features_vitl14P_l2b.npy`
+- Images in `images/massafont/`
+
+**Produces:**
+- `fig4_multi_query_results.png` — Figure IV
+
+---
+
+### 04 — UMAP, clustering, and figures (`04_MassafontClustering.ipynb`)
+The main analysis notebook. Performs UMAP dimensionality reduction, HDBSCAN clustering, tree climbing, noise analysis, and produces all clustering figures (Figures V–XIV) and the appendix PDF.
 
 **Requires:**
 - `massafont_clip_features_vitl14P_l2b.npy` (from notebook 02 or Zenodo)
-- `massafont_metadata.csv`
+- `massafont_metadata_matched.csv` (from notebook 02)
 - Images in `images/massafont/`
 
-**Produces:** All clustering figures as PNG files, plus intermediate numpy arrays:
-- `reduced_10d.npy` — 10-dimensional UMAP reduction used for clustering
-- `reduced_2d.npy` — 2-dimensional UMAP projection used for visualisation
-- `hdbscan_labels.npy` — cluster labels for all 9,021 images (-1 = noise)
+**Produces:** All clustering figures as PNG files, plus:
+- `reduced_10d.npy` — 10-dimensional UMAP reduction
+- `reduced_2d.npy` — 2-dimensional UMAP projection
+- `hdbscan_labels.npy` — cluster labels
+- `appendix_all_clusters.pdf` — all 108 clusters with sample images
 
-**Runtime:** UMAP reduction and HDBSCAN clustering together take approximately 5–15 minutes on a standard laptop. 
+**Runtime:** Approximately 5–15 minutes for UMAP and clustering on a standard laptop.
 
 ---
 
 ## Installation
 
-### Requirements
 Python 3.9 or higher is recommended. Install all dependencies with:
 
 ```bash
@@ -136,6 +156,7 @@ pip install -r requirements.txt
 | `matplotlib` | ≥3.7 | Figure generation |
 | `Pillow` | ≥10.0 | Image loading |
 | `scikit-learn` | ≥1.3 | ARI metric, k-NN distance |
+| `scipy` | ≥1.11 | Linkage matrix and dendrogram |
 | `tqdm` | ≥4.65 | Progress bars |
 | `requests` | ≥2.31 | Europeana API calls |
 
@@ -143,50 +164,40 @@ pip install -r requirements.txt
 
 ## Reproducing the analysis
 
-To reproduce the full analysis from scratch:
+**Full pipeline from scratch:**
 
 1. Register for a free Europeana API key
-2. Run `01_MassafontDataDownload.ipynb` to download metadata and images
-3. Run `02_MassafontDataAnalysis.ipynb` to extract embeddings and produce metadata figures
-4. Run `03_MassafontClustering.ipynb` to produce all clustering figures
+2. Run `01_MassafontDataDownload.ipynb`
+3. Run `02_MassafontMetadataAndEmbeddings.ipynb`
+4. Run `03_MassafontSearch.ipynb`
+5. Run `04_MassafontClustering.ipynb`
 
-To reproduce only the clustering figures (skipping download and embedding extraction):
+**Clustering figures only** (skipping download and embedding extraction):
 
-1. Download the embeddings file from Zenodo [DOI to be added]
-2. Download the images from Europeana or use the download notebook
-3. Run `03_MassafontClustering.ipynb`
+1. Download data files from Zenodo: [https://doi.org/10.5281/zenodo.20847435](https://doi.org/10.5281/zenodo.20847435)
+2. Download images from Europeana or run notebook 01
+3. Run `04_MassafontClustering.ipynb`
 
 ---
 
 ## A note on AI-assisted development
 
-A significant portion of the code in these notebooks was developed with the assistance of Claude. Claude was used as a collaborative coding partner throughout the project: suggesting implementations, debugging errors, refining visualisations, and helping translate analytical intentions into working code. All code was reviewed, tested, and adapted by the author. 
-
----
-
-## Missing from this repository
-
-The following elements referenced in the article are not yet included and will be added before final publication:
-
-- **Appendix** — six random images for all 108 clusters (to be generated from notebook 03)
-- **Embeddings file on Zenodo** — the numpy embeddings file is too large for GitHub and will be deposited separately
-- **Figure for the exploration section** — the text-to-image search code (Figure IV) is not currently in the notebooks and needs to be added to notebook 02 or 03
-- **Matched metadata file** — the notebook uses `massafont_metadata_matched.csv` (a version of the metadata matched to local image paths) which is not currently produced by any of the three notebooks; this matching step needs to be added to notebook 02
+A significant portion of the code in these notebooks was developed with the assistance of Claude. Claude was used as a collaborative coding partner throughout the project: suggesting implementations, debugging errors, refining visualisations, and helping translate analytical intentions into working code. All code was reviewed, tested, and adapted by the author.
 
 ---
 
 ## Licence
 
-The code in this repository is released under the MIT licence. The photographs and metadata from the Fons Martí Massafont Costals collection are available under CC BY-NC-ND 4.0 via Europeana and the CRDI Girona.
+The code in this repository is released under the MIT licence. The photographs and metadata from the Fons Martí Massafont Costals collection are available under CC BY-NC-ND 4.0 via Europeana and the CRDI Girona. The derived data files on Zenodo are released under CC BY 4.0.
 
 ---
 
 ## Citation
 
-If you use this code or the analysis in your own work, please cite:
+If you use this code or data in your own work, please cite the article:
 
 > Smits, T. (*forthcoming*). The Visual World of Martí Massafont: Using Multimodal AI to Analyse Commercial Street Photography in Girona, 1947–1997. *[Journal name]*.
 
-And the Zenodo deposit:
+And the Zenodo data deposit:
 
-> Smits, T. (*forthcoming*). Code and data for 'The Visual World of Martí Massafont'. Zenodo. [DOI to be added]
+> Smits, T. (2026). Data and embeddings for "The Visual World of Martí Massafont: Using Multimodal AI to Analyse Commercial Street Photography in Girona, 1947–1997". Zenodo. https://doi.org/10.5281/zenodo.20847435

@@ -111,7 +111,7 @@ The main analysis notebook. Performs UMAP dimensionality reduction, HDBSCAN clus
 - `reduced_2d.npy` — 2-dimensional UMAP projection used for visualisation
 - `hdbscan_labels.npy` — cluster labels for all 9,021 images (-1 = noise)
 
-**Runtime:** UMAP reduction and HDBSCAN clustering together take approximately 5–15 minutes on a standard laptop. The ARI stability analysis (grid search over `min_samples`) takes longer and can be skipped if you use the recommended settings directly.
+**Runtime:** UMAP reduction and HDBSCAN clustering together take approximately 5–15 minutes on a standard laptop. 
 
 ---
 
@@ -160,7 +160,7 @@ To reproduce only the clustering figures (skipping download and embedding extrac
 
 ## A note on AI-assisted development
 
-A significant portion of the code in these notebooks was developed with the assistance of [Claude](https://claude.ai), Anthropic's AI assistant. Claude was used as a collaborative coding partner throughout the project: suggesting implementations, debugging errors, refining visualisations, and helping translate analytical intentions into working code. All code was reviewed, tested, and adapted by the author. This acknowledgement is included in the spirit of transparency about the tools used in computational humanities research.
+A significant portion of the code in these notebooks was developed with the assistance of Claude. Claude was used as a collaborative coding partner throughout the project: suggesting implementations, debugging errors, refining visualisations, and helping translate analytical intentions into working code. All code was reviewed, tested, and adapted by the author. 
 
 ---
 
